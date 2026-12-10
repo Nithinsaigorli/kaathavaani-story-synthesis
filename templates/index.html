@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hindi Story AI | Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+{% set stats = namespace(speakers=[], emotions=[]) %}
+{% if analysis %}
+    {% for item in analysis %}
+        {% if item.speaker and item.speaker not in stats.speakers %}
+            {% set _ = stats.speakers.append(item.speaker) %}
+        {% endif %}
+        {% if item.emotion and item.emotion not in stats.emotions %}
+            {% set _ = stats.emotions.append(item.emotion) %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-symbol">✦</div>
+            <div>
+                <h2>Hindi Story</h2>
+                <span>AI STUDIO</span>
+            </div>
+        </div>
+
+        <div class="workspace-switch">
+            <div class="workspace-icon">🎙</div>
+            <div>
+                <strong>Creative Studio</strong>
+                <small>Personal workspace</small>
+            </div>
+            <span class="switch-arrow">⌄</span>
+        </div>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav class="navigation">
+            <a href="#" class="nav-link active">
+                <span class="nav-icon">▦</span>
+                Dashboard
+            </a>
+            <a href="#story-editor" class="nav-link">
+                <span class="nav-icon">✎</span>
+                Create Story
+            </a>
+            <a href="#story-analysis" class="nav-link">
+                <span class="nav-icon">◈</span>
+                Story Analysis
+            </a>
+            <a href="#audio-output" class="nav-link">
+                <span class="nav-icon">♫</span>
+                Audio Library
+            </a>
+            <a href="#voice-settings" class="nav-link">
+                <span class="nav-icon">🎧</span>
+                Voice Settings
+            </a>
+        </nav>
+
+        <p class="nav-heading">GENERAL</p>
+
+        <nav class="navigation">
+            <a href="#story-analysis" class="nav-link">
+                <span class="nav-icon">▥</span>
+                Analytics
+            </a>
+            <a href="#help-card" class="nav-link">
+                <span class="nav-icon">?</span>
+                Help Center
+            </a>
+        </nav>
+
+        <div class="sidebar-promo">
+            <div class="promo-sparkle">✦</div>
+            <h3>Bring your stories to life!</h3>
+            <p>Turn your Hindi stories into expressive AI audio.</p>
+            <a href="#story-editor">Create a story →</a>
+        </div>
+
+        <div class="sidebar-profile">
+            <div class="profile-avatar">SA</div>
+            <div>
+                <strong>Story Creator</strong>
+                <small>Personal Account</small>
+            </div>
+            <span class="profile-dots">•••</span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div class="search-box">
+                <span>⌕</span>
+                <input type="text" placeholder="Search your workspace">
+                <kbd>⌘ K</kbd>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="top-icon" title="Messages">✉</button>
+                <button type="button" class="top-icon notification" title="Notifications">♧</button>
+
+                <div class="top-profile">
+                    <div class="profile-avatar small">SA</div>
+                    <div>
+                        <strong>Story Creator</strong>
+                        <small>Hindi Story AI</small>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- PAGE HEADING -->
+        <section class="page-heading">
+            <div>
+                <span class="eyebrow">YOUR CREATIVE WORKSPACE</span>
+                <h1>Dashboard<span>.</span></h1>
+                <p>Transform your imagination into expressive Hindi stories.</p>
+            </div>
+
+            <a href="#story-editor" class="primary-button">
+                <span>＋</span> Create New Story
+            </a>
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card stat-purple">
+                <div class="stat-top">
+                    <span>Total Sentences</span>
+                    <span class="stat-icon">▤</span>
+                </div>
+                <div class="stat-number">
+                    {{ analysis|length if analysis else 0 }}
+                </div>
+                <div class="stat-bottom">Analyzed in current story</div>
+            </div>
+
+            <div class="stat-card stat-pink">
+                <div class="stat-top">
+                    <span>Characters</span>
+                    <span class="stat-icon">♙</span>
+                </div>
+                <div class="stat-number">{{ stats.speakers|length }}</div>
+                <div class="stat-bottom">Detected speakers</div>
+            </div>
+
+            <div class="stat-card stat-violet">
+                <div class="stat-top">
+                    <span>Emotions</span>
+                    <span class="stat-icon">♡</span>
+                </div>
+                <div class="stat-number">{{ stats.emotions|length }}</div>
+                <div class="stat-bottom">Different emotion types</div>
+            </div>
+
+            <div class="stat-card stat-light">
+                <div class="stat-top">
+                    <span>Audio Status</span>
+                    <span class="stat-icon">♫</span>
+                </div>
+                <div class="stat-number status-number">
+                    {% if audio_file %}Ready{% else %}Waiting{% endif %}
+                </div>
+                <div class="stat-bottom">
+                    {% if audio_file %}Audio generated successfully{% else %}Generate your first audio{% endif %}
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- STORY EDITOR AND QUICK PANEL -->
+        <section class="content-grid" id="story-editor">
+
+            <div class="panel story-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <span class="panel-kicker">AI STORY CREATOR</span>
+                        <h2>Create Your Story</h2>
+                        <p>Write your story and generate expressive Hindi speech.</p>
+                    </div>
+                    <div class="heading-icon">✎</div>
+                </div>
+
+                {% if error %}
+                <div class="error-message">
+                    <strong>Generation error</strong>
+                    <p>{{ error }}</p>
+                </div>
+                {% endif %}
+
+                <form method="POST" id="storyForm">
+
+                    <div class="editor-label-row">
+                        <label for="story">Enter Your Story (Any Language)</label>
+                        <span class="language-tag">🌍 Multilingual Input</span>
+                    </div>
+
+                    <textarea
+                        id="story"
+                        name="story"
+                        maxlength="10000"
+                        placeholder="राम: आज मैं बहुत खुश हूँ।
+सीता: यह सुनकर मुझे अच्छा लगा।
+राम: चलो जंगल चलते हैं।"
+                        required>{% if request.method == 'POST' %}{{ request.form.get('story', '') }}{% endif %}</textarea>
+
+                    <div class="editor-footer">
+                        <span>💡 Tip: Use Character Name: Dialogue format.</span>
+                        <span><b id="count">0</b> / 10000</span>
+                    </div>
+
+                    <button type="submit" class="generate-button">
+                        <span>✦</span>
+                        Generate Hindi Speech
+                        <span class="generate-arrow">→</span>
+                    </button>
+
+                </form>
+
+                {% if detected_language and hindi_story %}
+                <div class="translation-preview">
+                    <div class="translation-preview-heading">
+                        <strong>🇮🇳 Hindi Translation</strong>
+                        <span>Detected language: {{ detected_language }}</span>
+                    </div>
+                    <p>{{ hindi_story }}</p>
+                </div>
+                {% endif %}
+
+                <div class="editor-features">
+                    <span>✦ Emotion Detection</span>
+                    <span>♙ Character Recognition</span>
+                    <span>♫ AI Voice Generation</span>
+                </div>
+
+            </div>
+
+
+            <!-- QUICK SETTINGS -->
+            <div class="panel settings-card" id="voice-settings">
+
+                <div class="panel-heading compact-heading">
+                    <div>
+                        <span class="panel-kicker">PERSONALIZE AUDIO</span>
+                        <h2>Voice Preferences</h2>
+                    </div>
+                    <div class="heading-icon">🎧</div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Male Voice</label>
+                    <div class="voice-option">
+                        <span class="voice-avatar male">M</span>
+                        <div>
+                            <strong>Madhur</strong>
+                            <small>Hindi · Male voice</small>
+                        </div>
+                        <span class="voice-check">✓</span>
+                    </div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Female Voice</label>
+                    <div class="voice-option">
+                        <span class="voice-avatar female">S</span>
+                        <div>
+                            <strong>Swara</strong>
+                            <small>Hindi · Female voice</small>
+                        </div>
+                        <span class="voice-check">✓</span>
+                    </div>
+                </div>
+
+                <div class="settings-info">
+                    <span>✦</span>
+                    <p>Your current Python voice assignment determines which voice is used for each character.</p>
+                </div>
+
+                <a href="#story-editor" class="text-link">Start creating →</a>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYSIS -->
+        <section class="panel analysis-panel" id="story-analysis">
+
+            <div class="section-heading">
+                <div>
+                    <span class="panel-kicker">UNDERSTAND YOUR STORY</span>
+                    <h2>Story Analytics</h2>
+                    <p>Character and emotion detection results</p>
+                </div>
+                <span class="analytics-icon">▥</span>
+            </div>
+
+            {% if analysis %}
+
+            <div class="analysis-grid">
+
+                {% for item in analysis %}
+                <article class="analysis-card">
+
+                    <div class="analysis-card-top">
+                        <div class="character-avatar">
+                            {{ item.speaker[0] if item.speaker else 'N' }}
+                        </div>
+
+                        <div class="character-info">
+                            <strong>{{ item.speaker }}</strong>
+                            <small>Detected character</small>
+                        </div>
+
+                        <span class="emotion-tag">
+                            {{ item.emotion }}
+                        </span>
+                    </div>
+
+                    <p class="dialogue-text">{{ item.dialogue }}</p>
+
+                    <div class="analysis-meta">
+                        <span>🎭 {{ item.emotion }}</span>
+                        <span>🎙 {{ item.gender }}</span>
+                    </div>
+
+                </article>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+                <div class="empty-state-icon">◈</div>
+                <strong>Your story insights will appear here</strong>
+                <p>Generate a story to see detected characters and emotions.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- AUDIO OUTPUT -->
+        <section class="panel audio-panel" id="audio-output">
+
+            <div class="section-heading">
+                <div>
+                    <span class="panel-kicker">YOUR GENERATED CONTENT</span>
+                    <h2>Audio Library</h2>
+                    <p>Listen to and download your generated Hindi story.</p>
+                </div>
+                <span class="analytics-icon">♫</span>
+            </div>
+
+            {% if audio_file %}
+
+            <div class="audio-success">
+                <span class="success-check">✓</span>
+                <div>
+                    <strong>Your audio is ready!</strong>
+                    <small>Hindi story audio generated successfully.</small>
+                </div>
+            </div>
+
+            <audio controls>
+                <source
+                    src="{{ url_for('static', filename=audio_file) }}"
+                    type="audio/mpeg">
+                Your browser does not support audio.
+            </audio>
+
+            <a class="download-button"
+               href="{{ url_for('static', filename=audio_file) }}"
+               download>
+                ↓ Download MP3
+            </a>
+
+            {% else %}
+
+            <div class="empty-state audio-empty">
+                <div class="empty-state-icon">♫</div>
+                <strong>No audio generated yet</strong>
+                <p>Your generated audio will appear here.</p>
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="footer" id="help-card">
+            <span>✦ Hindi Story AI</span>
+            <span>Emotion · Character · Prosody · Speech</span>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script>
+    const storyInput = document.getElementById("story");
+    const countDisplay = document.getElementById("count");
+
+    function updateCounter() {
+        countDisplay.textContent = storyInput.value.length;
+    }
+
+    storyInput.addEventListener("input", updateCounter);
+    updateCounter();
+
+    document.getElementById("storyForm").addEventListener("submit", function () {
+        const button = document.querySelector(".generate-button");
+        button.disabled = true;
+        button.innerHTML = "✦ Generating your speech...";
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.py[cod]
+__MACOSX/
+HindiStorySynthesis/
+static/audio/*.mp3
+*.pdf
+*.docx
+.env
+.DS_Store
